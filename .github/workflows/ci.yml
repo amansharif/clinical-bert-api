@@ -30,7 +30,8 @@ jobs:
         if: github.event_name == 'push'
         uses: peter-evans/repository-dispatch@v3
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+          token: ${{ secrets.PAT_TOKEN }}
+          repository: amansharif/clinical-bert-api
           event-type: deploy
           client-payload: '{"image_tag": "${{ github.sha }}"}'
 
