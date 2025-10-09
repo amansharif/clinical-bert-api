@@ -25,3 +25,10 @@ jobs:
 
       - name: Push Docker image
         run: docker push asia-south1-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bert-api-repo/clinical-bert-api:${{ github.sha }}
+      
+      - name: Trigger CD workflow
+        uses: peter-evans/repository-dispatch@v3
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          event-type: deploy
+          client-payload: '{"image_tag": "${{ github.sha }}"}'
