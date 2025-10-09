@@ -9,7 +9,6 @@ on:
 jobs:
   build-and-push:
     runs-on: ubuntu-latest
-
     steps:
       - uses: actions/checkout@v3
 
@@ -20,20 +19,12 @@ jobs:
           service_account_key: ${{ secrets.GCP_SA_KEY }}
           export_default_credentials: true
 
-      - name: Configure Docker for Artifact Registry
+      - name: Authenticate Docker to Artifact Registry
         run: gcloud auth configure-docker asia-south1-docker.pkg.dev
 
       - name: Build Docker image
-        run: |
-          docker build -t asia-south1-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bert-api-repo/clinical-bert-api:${{ github.sha }} .
+        run: docker build -t asia-south1-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bert-api-repo/clinical-bert-api:${{ github.sha }} .
 
-      - name: Push Docker image to Artifact Registry
-        run: |
-          docker push asia-south1-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bert-api-repo/clinical-bert-api:${{ github.sha }}
+      - name: Push Docker image
+        run: docker push asia-south1-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bert-api-repo/clinical-bert-api:${{ github.sha }}
 
-      - name: Trigger Deployment Workflow
-        uses: peter-evans/repository-dispatch@v3
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          event-type: deploy
-          client-payload: '{"image_tag": "${{ github.sha }}"}'
