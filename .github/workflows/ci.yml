@@ -17,9 +17,11 @@ jobs:
         with:
           credentials_json: ${{ secrets.GCP_SA_KEY }}
 
+      - name: Configure Docker to use Artifact Registry
+        run: gcloud auth configure-docker asia-south1-docker.pkg.dev
+
       - name: Build Docker image
         run: docker build -t asia-south1-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bert-api-repo/clinical-bert-api:${{ github.sha }} .
 
       - name: Push Docker image
         run: docker push asia-south1-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bert-api-repo/clinical-bert-api:${{ github.sha }}
-
